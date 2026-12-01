@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "data": [
+    {"sym":"STU","name":"SPDR MSCI Europe Utilities","sector":"公用事業","isin":"IE00B3VVMM84","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STS","name":"SPDR MSCI Europe Cons Staples","sector":"必需消費","isin":"IE00B3VTML14","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STZ","name":"SPDR MSCI Europe Financials","sector":"金融","isin":"IE00B5BMR087","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STP","name":"SPDR MSCI Europe Materials","sector":"原物料","isin":"IE00B3S5MF58","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STK","name":"SPDR MSCI Europe Technology","sector":"科技","isin":"IE00B3S5ME42","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STW","name":"SPDR MSCI Europe Health Care","sector":"醫療保健","isin":"IE00B3S5MD35","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STN","name":"SPDR MSCI Europe Energy","sector":"能源","isin":"IE00B3S5MB11","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STR","name":"SPDR MSCI Europe Real Estate","sector":"房地產","isin":"IE00B3S5MG65","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STQ","name":"SPDR MSCI Europe Cons Discretionary","sector":"非必需消費","isin":"IE00B3S5MH72","price":0,"change":0,"changePct":0,"history":[]},
+    {"sym":"STT","name":"SPDR MSCI Europe Industrials","sector":"工業","isin":"IE00B3S5MC28","price":0,"change":0,"changePct":0,"history":[]}
+  ]
+}

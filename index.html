@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>復華歐美 Fund Pool 看盤</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:       #0a0e17;
+    --surface:  #111827;
+    --border:   #1f2937;
+    --muted:    #374151;
+    --text:     #e5e7eb;
+    --dim:      #6b7280;
+    --up:       #10b981;
+    --upbg:     #064e3b22;
+    --dn:       #ef4444;
+    --dnbg:     #7f1d1d22;
+    --flat:     #9ca3af;
+    --accent:   #3b82f6;
+    --eu:       #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans TC', sans-serif; font-size: 13px; }
+
+  /* ── Top bar ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; background: var(--surface);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: .5px; }
+  .logo span { color: var(--accent); }
+  .meta { display: flex; align-items: center; gap: 12px; }
+  #lastUpdate { font-size: 11px; color: var(--dim); font-family: 'IBM Plex Mono', monospace; }
+  #euUpdate   { font-size: 11px; color: var(--eu);  font-family: 'IBM Plex Mono', monospace; }
+  .btn {
+    padding: 5px 14px; border-radius: 6px; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 500; font-family: inherit; transition: .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-primary:disabled { background: var(--muted); cursor: not-allowed; }
+  #statusMsg { font-size: 11px; color: var(--dim); }
+
+  /* ── Layout ── */
+  main { padding: 16px 20px; max-width: 1600px; margin: 0 auto; }
+
+  /* ── Bonds section ── */
+  .bonds-row {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px; margin-bottom: 20px;
+    padding: 12px; background: var(--surface); border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .bonds-title {
+    grid-column: 1/-1; font-size: 11px; font-weight: 600;
+    color: var(--dim); letter-spacing: 1px; text-transform: uppercase;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  }
+
+  /* ── Sector grid ── */
+  .sectors-grid { display: flex; flex-direction: column; gap: 12px; }
+  .sector-block {
+    background: var(--surface); border-radius: 10px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .sector-header {
+    padding: 8px 14px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border); background: #0d1420;
+  }
+  .sector-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .sector-badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: var(--muted); color: var(--dim);
+  }
+  .sector-cards {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  .sector-col {
+    padding: 10px 14px;
+  }
+  .sector-col:first-child {
+    border-right: 1px solid var(--border);
+  }
+  .col-label {
+    font-size: 10px; font-weight: 600; letter-spacing: .8px;
+    text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-label.us  { color: var(--accent); }
+  .col-label.eu  { color: var(--eu); }
+
+  /* ── ETF Card ── */
+  .etf-card {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: .12s;
+    margin-bottom: 2px;
+  }
+  .etf-card:hover { background: var(--border); }
+  .etf-card.up   { background: var(--upbg); }
+  .etf-card.down { background: var(--dnbg); }
+  .etf-sym  { font-size: 12px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; min-width: 36px; }
+  .etf-info { flex: 1; min-width: 0; }
+  .etf-name { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etf-price-row { display: flex; align-items: baseline; gap: 5px; margin-top: 2px; }
+  .etf-price { font-size: 13px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  .etf-pct   { font-size: 11px; font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
+  .up   .etf-price, .up   .etf-pct  { color: var(--up); }
+  .down .etf-price, .down .etf-pct  { color: var(--dn); }
+  .flat .etf-price, .flat .etf-pct  { color: var(--flat); }
+  .sparkline-wrap { width: 60px; height: 32px; }
+  .etf-pending { font-size: 11px; color: var(--dim); font-style: italic; padding: 10px 8px; }
+
+  /* ── Bond mini card ── */
+  .bond-mini {
+    padding: 8px; border-radius: 6px; cursor: pointer;
+    transition: .12s; border: 1px solid var(--border);
+  }
+  .bond-mini:hover { border-color: var(--accent); }
+  .bond-mini.up   { border-color: var(--up);; }
+  .bond-mini.down { border-color: var(--dn); }
+  .bond-sym   { font-size: 12px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  .bond-name  { font-size: 9px; color: var(--dim); margin-top: 1px; }
+  .bond-price { font-size: 13px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; margin-top: 3px; }
+  .bond-pct   { font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .bond-mini.up   .bond-price, .bond-mini.up   .bond-pct { color: var(--up); }
+  .bond-mini.down .bond-price, .bond-mini.down .bond-pct { color: var(--dn); }
+  .bond-mini.flat .bond-price, .bond-mini.flat .bond-pct { color: var(--flat); }
+
+  /* ── Modal ── */
+  #modal { display:none; position:fixed; inset:0; background:#000a; z-index:200; align-items:center; justify-content:center; }
+  #modal.open { display:flex; }
+  #modalBox {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; width: 520px; max-width: 95vw; padding: 20px;
+  }
+  #modalTitle { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  #modalSub   { font-size: 11px; color: var(--dim); margin-bottom: 14px; }
+  #modalChart { width: 100%; height: 220px; }
+  #modalStats { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .stat-item  { text-align: center; }
+  .stat-label { font-size: 10px; color: var(--dim); }
+  .stat-val   { font-size: 14px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  #modalClose {
+    float: right; background: var(--muted); border: none; color: var(--text);
+    padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">復華歐美 Fund Pool <span>看盤</span></div>
+  <div class="meta">
+    <span id="euUpdate">歐股：載入中…</span>
+    <span id="lastUpdate">美股：—</span>
+    <span id="statusMsg"></span>
+    <button class="btn btn-primary" id="refreshBtn" onclick="refreshUS()">更新報價</button>
+  </div>
+</header>
+
+<main>
+  <!-- 債券 -->
+  <div class="bonds-row" id="bondsRow">
+    <div class="bonds-title">📊 債券 ETF</div>
+  </div>
+
+  <!-- 產業分類 -->
+  <div class="sectors-grid" id="sectorsGrid"></div>
+</main>
+
+<!-- Detail Modal -->
+<div id="modal">
+  <div id="modalBox">
+    <button id="modalClose" onclick="closeModal()">✕ 關閉</button>
+    <div id="modalTitle">—</div>
+    <div id="modalSub">—</div>
+    <canvas id="modalChart"></canvas>
+    <div id="modalStats"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// 1. 資料定義
+// ═══════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZgknHVVbu4kKTzF3pSOye1mhCTNcH9ijVVKurZnS3E7qWdjlq_kq0QiW4gjiihWA/exec';
+
+const SECTORS = [
+  {
+    name: '科技', icon: '💻',
+    us:  [{sym:'XLK', name:'Technology SPDR'}, {sym:'VGT', name:'Vanguard IT'}],
+    eu:  [{sym:'STK', name:'SPDR MSCI Europe Technology'}]
+  },
+  {
+    name: '金融', icon: '🏦',
+    us:  [{sym:'XLF', name:'Financial SPDR'}, {sym:'VFH', name:'Vanguard Financials'}],
+    eu:  [{sym:'STZ', name:'SPDR MSCI Europe Financials'}]
+  },
+  {
+    name: '醫療保健', icon: '🏥',
+    us:  [{sym:'XLV', name:'Health Care SPDR'}, {sym:'VHT', name:'Vanguard Health Care'}],
+    eu:  [{sym:'STW', name:'SPDR MSCI Europe Health Care'}]
+  },
+  {
+    name: '非必需消費', icon: '🛍️',
+    us:  [{sym:'XLY', name:'Cons Discret SPDR'}, {sym:'VCR', name:'Vanguard Cons Disc'}],
+    eu:  [{sym:'STQ', name:'SPDR MSCI Europe Cons Disc'}]
+  },
+  {
+    name: '必需消費', icon: '🛒',
+    us:  [{sym:'XLP', name:'Cons Staples SPDR'}, {sym:'VDC', name:'Vanguard Cons Staples'}],
+    eu:  [{sym:'STS', name:'SPDR MSCI Europe Cons Staples'}]
+  },
+  {
+    name: '工業', icon: '⚙️',
+    us:  [{sym:'XLI', name:'Industrial SPDR'}, {sym:'VIS', name:'Vanguard Industrials'}],
+    eu:  [{sym:'STT', name:'SPDR MSCI Europe Industrials'}]
+  },
+  {
+    name: '能源', icon: '⚡',
+    us:  [{sym:'XLE', name:'Energy SPDR'}, {sym:'VDE', name:'Vanguard Energy'}],
+    eu:  [{sym:'STN', name:'SPDR MSCI Europe Energy'}]
+  },
+  {
+    name: '原物料', icon: '🪨',
+    us:  [{sym:'XLB', name:'Materials SPDR'}, {sym:'VAW', name:'Vanguard Materials'}],
+    eu:  [{sym:'STP', name:'SPDR MSCI Europe Materials'}]
+  },
+  {
+    name: '公用事業', icon: '💡',
+    us:  [{sym:'XLU', name:'Utilities SPDR'}, {sym:'VPU', name:'Vanguard Utilities'}],
+    eu:  [{sym:'STU', name:'SPDR MSCI Europe Utilities'}]
+  },
+  {
+    name: '房地產', icon: '🏢',
+    us:  [{sym:'IYR', name:'iShares Real Estate'}, {sym:'VNQ', name:'Vanguard Real Estate'}],
+    eu:  [{sym:'STR', name:'SPDR MSCI Europe Real Estate'}]
+  },
+  {
+    name: '通訊服務', icon: '📡',
+    us:  [{sym:'XLC', name:'Communication Svcs SPDR'}],
+    eu:  []
+  },
+];
+
+const BONDS = [
+  {sym:'SHV', name:'Ultra Short (<1Y)'},
+  {sym:'SHY', name:'Short (1-3Y)'},
+  {sym:'IEI', name:'Mid (3-7Y)'},
+  {sym:'IEF', name:'Mid-Long (7-10Y)'},
+  {sym:'TLT', name:'Long (20Y+)'},
+  {sym:'TIP', name:'TIPS Inflation'},
+];
+
+// ═══════════════════════════════════════════════
+// 2. 資料儲存
+// ═══════════════════════════════════════════════
+let usData  = {};   // { SYM: {...} }
+let euData  = {};   // { SYM: {...} }
+let modalChart = null;
+
+// ═══════════════════════════════════════════════
+// 3. 初始化 UI
+// ═══════════════════════════════════════════════
+function initUI() {
+  // 債券
+  const br = document.getElementById('bondsRow');
+  BONDS.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'bond-mini flat';
+    div.id = `card-${b.sym}`;
+    div.innerHTML = `
+      <div class="bond-sym">${b.sym}</div>
+      <div class="bond-name">${b.name}</div>
+      <div class="bond-price">—</div>
+      <div class="bond-pct">—%</div>`;
+    div.onclick = () => openModal(b.sym);
+    br.appendChild(div);
+  });
+
+  // 產業
+  const grid = document.getElementById('sectorsGrid');
+  SECTORS.forEach(sec => {
+    const block = document.createElement('div');
+    block.className = 'sector-block';
+    block.innerHTML = `
+      <div class="sector-header">
+        <span>${sec.icon}</span>
+        <span class="sector-name">${sec.name}</span>
+        <span class="sector-badge">產業類</span>
+      </div>
+      <div class="sector-cards">
+        <div class="sector-col">
+          <div class="col-label us">🇺🇸 美股</div>
+          <div id="us-${sec.name}"></div>
+        </div>
+        <div class="sector-col">
+          <div class="col-label eu">🇪🇺 歐股</div>
+          <div id="eu-${sec.name}"></div>
+        </div>
+      </div>`;
+    grid.appendChild(block);
+
+    // 美股佔位
+    const usCol = document.getElementById(`us-${sec.name}`);
+    sec.us.forEach(e => {
+      usCol.appendChild(makeEtfCard(e.sym, e.name, 'us'));
+    });
+    // 歐股佔位
+    const euCol = document.getElementById(`eu-${sec.name}`);
+    if (sec.eu.length === 0) {
+      euCol.innerHTML = '<div class="etf-pending">— 本產業歐股無對應 ETF</div>';
+    } else {
+      sec.eu.forEach(e => {
+        euCol.appendChild(makeEtfCard(e.sym, e.name, 'eu'));
+      });
+    }
+  });
+}
+
+function makeEtfCard(sym, name, region) {
+  const div = document.createElement('div');
+  div.className = 'etf-card flat';
+  div.id = `card-${sym}`;
+  div.innerHTML = `
+    <div>
+      <div class="etf-sym">${sym}</div>
+    </div>
+    <div class="etf-info">
+      <div class="etf-name">${name}</div>
+      <div class="etf-price-row">
+        <span class="etf-price">—</span>
+        <span class="etf-pct">—%</span>
+      </div>
+    </div>
+    <div class="sparkline-wrap">
+      <canvas id="spark-${sym}"></canvas>
+    </div>`;
+  div.onclick = () => openModal(sym);
+  return div;
+}
+
+// ═══════════════════════════════════════════════
+// 4. 更新 UI
+// ═══════════════════════════════════════════════
+function updateCard(sym, item, isBond) {
+  const card = document.getElementById(`card-${sym}`);
+  if (!card) return;
+  if (item.error || !item.price) return;
+
+  const pct    = item.changePct;
+  const cls    = pct > 0.05 ? 'up' : pct < -0.05 ? 'down' : 'flat';
+  const sign   = pct >= 0 ? '+' : '';
+  const prefix = isBond ? '' : '';
+
+  card.className = card.className.replace(/up|down|flat/g, '').trim() + ' ' + cls;
+
+  if (isBond) {
+    card.querySelector('.bond-price').textContent = `$${item.price}`;
+    card.querySelector('.bond-pct').textContent   = `${sign}${pct}%`;
+  } else {
+    card.querySelector('.etf-price').textContent = `$${item.price}`;
+    card.querySelector('.etf-pct').textContent   = `${sign}${pct}%`;
+    if (item.history?.length > 1) drawSparkline(`spark-${sym}`, item.history, cls);
+  }
+}
+
+function drawSparkline(canvasId, data, cls) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const color = cls === 'up' ? '#10b981' : cls === 'down' ? '#ef4444' : '#9ca3af';
+  if (canvas._chart) canvas._chart.destroy();
+  canvas._chart = new Chart(canvas, {
+    type: 'line',
+    data: { labels: data.map((_,i)=>i), datasets: [{ data, borderColor: color, borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false }] },
+    options: { animation: false, responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false},tooltip:{enabled:false}}, scales:{x:{display:false},y:{display:false}} }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// 5. 抓美股數據（JSONP）
+// ═══════════════════════════════════════════════
+function refreshUS() {
+  const btn = document.getElementById('refreshBtn');
+  const msg = document.getElementById('statusMsg');
+  btn.disabled = true;
+  btn.textContent = '更新中…';
+  msg.textContent = '連線中…';
+
+  const cbName = '__yfCb_' + Date.now();
+  window[cbName] = function(arr) {
+    clearTimeout(timer);
+    cleanup();
+    if (!Array.isArray(arr) || arr.length === 0) {
+      msg.textContent = '連線失敗（回傳空資料）'; btn.disabled = false; btn.textContent = '更新報價'; return;
+    }
+    arr.forEach(item => {
+      if (!item.error) {
+        usData[item.sym] = item;
+        updateCard(item.sym, item, BONDS.some(b=>b.sym===item.sym));
+      }
+    });
+    const now = new Date();
+    document.getElementById('lastUpdate').textContent =
+      `美股：${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} 更新`;
+    msg.textContent = `✓ ${arr.filter(x=>!x.error).length} 筆`;
+    btn.disabled = false; btn.textContent = '更新報價';
+  };
+
+  function cleanup() {
+    const s = document.getElementById('__yfScript');
+    if (s) s.remove();
+    delete window[cbName];
+  }
+  const timer = setTimeout(() => {
+    cleanup();
+    msg.textContent = '連線逾時'; btn.disabled = false; btn.textContent = '更新報價';
+  }, 20000);
+
+  const script = document.createElement('script');
+  script.id = '__yfScript';
+  script.src = `${APPS_SCRIPT_URL}?callback=${cbName}&_=${Date.now()}`;
+  script.onerror = () => { clearTimeout(timer); cleanup(); msg.textContent = '連線失敗'; btn.disabled = false; btn.textContent = '更新報價'; };
+  document.head.appendChild(script);
+}
+
+// ═══════════════════════════════════════════════
+// 6. 抓歐股數據（data.json from GitHub Pages）
+// ═══════════════════════════════════════════════
+async function loadEuData() {
+  document.getElementById('euUpdate').textContent = '歐股：載入中…';
+  try {
+    // 優先從同域 data.json 讀取（GitHub Pages）
+    const res = await fetch('./data.json?_=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const arr = json.data || [];
+    let count = 0;
+    arr.forEach(item => {
+      if (item.price > 0) {
+        euData[item.sym] = item;
+        updateCard(item.sym, item, false);
+        count++;
+      }
+    });
+    const updAt = json.updatedAt ? new Date(json.updatedAt) : null;
+    const timeStr = updAt ? `${updAt.getUTCMonth()+1}/${updAt.getUTCDate()} ${updAt.getUTCHours().toString().padStart(2,'0')}:${updAt.getUTCMinutes().toString().padStart(2,'0')} UTC` : '未知';
+    document.getElementById('euUpdate').textContent =
+      count > 0 ? `歐股：${timeStr} 更新 (${count}筆)` : '歐股：無資料（等待首次爬蟲）';
+  } catch(e) {
+    document.getElementById('euUpdate').textContent = '歐股：data.json 未就緒';
+    console.warn('EU data load failed:', e);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// 7. Modal
+// ═══════════════════════════════════════════════
+function openModal(sym) {
+  const item = usData[sym] || euData[sym];
+  const isEU  = !!euData[sym];
+  if (!item || item.error) return;
+
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modalTitle').textContent = `${sym}  $${item.price}`;
+
+  const pct = item.changePct;
+  const sign = pct >= 0 ? '+' : '';
+  document.getElementById('modalSub').textContent =
+    `${item.name || sym}  ${sign}${pct}% (${sign}$${item.change})  ${isEU ? '歐股 EUR' : '美股 USD'}`;
+
+  const history = item.history || [];
+  if (modalChart) { modalChart.destroy(); modalChart = null; }
+  if (history.length > 1) {
+    const color = pct > 0 ? '#10b981' : pct < 0 ? '#ef4444' : '#9ca3af';
+    const labels = history.map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (history.length - 1 - i));
+      return `${d.getMonth()+1}/${d.getDate()}`;
+    });
+    modalChart = new Chart(document.getElementById('modalChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: history,
+          borderColor: color,
+          backgroundColor: color + '18',
+          borderWidth: 2,
+          pointRadius: 2,
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#6b7280', font: { size: 10 } }, grid: { color: '#1f2937' } },
+          y: { ticks: { color: '#6b7280', font: { size: 10 }, callback: v => '$'+v }, grid: { color: '#1f2937' } }
+        }
+      }
+    });
+  }
+
+  const stats = document.getElementById('modalStats');
+  stats.innerHTML = [
+    ['開盤', item.open  ? '$'+item.open  : '—'],
+    ['最高', item.high  ? '$'+item.high  : '—'],
+    ['最低', item.low   ? '$'+item.low   : '—'],
+    ['成交量', item.volume ? (item.volume/1e6).toFixed(1)+'M' : '—'],
+  ].map(([l,v]) => `<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-val">${v}</div></div>`).join('');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  if (modalChart) { modalChart.destroy(); modalChart = null; }
+}
+document.getElementById('modal').onclick = e => { if (e.target === document.getElementById('modal')) closeModal(); };
+
+// ═══════════════════════════════════════════════
+// 8. 啟動
+// ═══════════════════════════════════════════════
+initUI();
+loadEuData();
+refreshUS();
+</script>
+</body>
+</html>
