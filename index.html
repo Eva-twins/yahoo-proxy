@@ -377,13 +377,31 @@ function updateCard(sym, item, isBond) {
 
 function drawSparkline(canvasId, data, cls) {
   const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const color = cls === 'up' ? '#10b981' : cls === 'down' ? '#ef4444' : '#9ca3af';
-  if (canvas._chart) canvas._chart.destroy();
+  if (!canvas || data.length < 2) return;
+  const color = cls === 'up' ? '#16a34a' : cls === 'down' ? '#dc2626' : '#64748b';
+  if (canvas._chart) { canvas._chart.destroy(); canvas._chart = null; }
+  // 只取最近 22 筆，避免資料過多造成異常
+  const d = data.slice(-22);
   canvas._chart = new Chart(canvas, {
     type: 'line',
-    data: { labels: data.map((_,i)=>i), datasets: [{ data, borderColor: color, borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false }] },
-    options: { animation: false, responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false},tooltip:{enabled:false}}, scales:{x:{display:false},y:{display:false}} }
+    data: {
+      labels: d.map((_,i) => i),
+      datasets: [{
+        data: d,
+        borderColor: color,
+        borderWidth: 1.5,
+        pointRadius: 0,
+        tension: 0.3,
+        fill: false
+      }]
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false } }
+    }
   });
 }
 
