@@ -466,6 +466,10 @@ async function loadEuData() {
     let count = 0;
     arr.forEach(item => {
       if (item.price > 0) {
+        // 歐股欄位名稱是 pct/history，統一轉成 changePct/history 給 updateCard 用
+        item.changePct = item.pct || 0;
+        item.change    = item.change || 0;
+        item.history   = (item.history || []).filter(v => v !== null && v !== undefined);
         euData[item.sym] = item;
         updateCard(item.sym, item, false);
         count++;
