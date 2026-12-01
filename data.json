@@ -1,74 +1,126 @@
 {
-  "updatedAt": "2026-12-01T06:05:38Z",
+  "updatedAt": "2026-12-01T06:13:01Z",
   "data": [
     {
       "sym": "STU",
       "name": "SPDR MSCI Europe Utilities",
       "sector": "公用事業",
-      "isin": "IE00B3VVMM84",
-      "error": "no data"
+      "yahoo": "SPYU.DE",
+      "price": 275.9,
+      "change": 8.9,
+      "changePct": 3.33,
+      "history": [
+        267.0,
+        266.55,
+        265.45,
+        271.65,
+        274.15,
+        272.0,
+        275.15,
+        274.05,
+        275.4,
+        277.75,
+        280.5,
+        276.8,
+        272.85,
+        270.55,
+        267.5,
+        267.0,
+        269.0,
+        269.95,
+        268.85,
+        272.1,
+        274.35
+      ],
+      "source": "yahoo-xetra"
     },
     {
       "sym": "STS",
       "name": "SPDR MSCI Europe Cons Staples",
       "sector": "必需消費",
-      "isin": "IE00B3VTML14",
+      "yahoo": "SPXS.DE",
       "error": "no data"
     },
     {
       "sym": "STZ",
       "name": "SPDR MSCI Europe Financials",
       "sector": "金融",
-      "isin": "IE00B5BMR087",
+      "yahoo": "SPXF.DE",
       "error": "no data"
     },
     {
       "sym": "STP",
       "name": "SPDR MSCI Europe Materials",
       "sector": "原物料",
-      "isin": "IE00B3S5MF58",
+      "yahoo": "SPXM.DE",
       "error": "no data"
     },
     {
       "sym": "STK",
       "name": "SPDR MSCI Europe Technology",
       "sector": "科技",
-      "isin": "IE00B3S5ME42",
-      "error": "no data"
+      "yahoo": "SPYK.DE",
+      "price": 178.54,
+      "change": -21.44,
+      "changePct": -10.72,
+      "history": [
+        199.98,
+        199.84,
+        197.76,
+        194.98,
+        185.76,
+        186.34,
+        192.18,
+        193.04,
+        200.2,
+        197.4,
+        193.36,
+        190.22,
+        182.32,
+        182.74,
+        183.4,
+        170.68,
+        181.2,
+        173.34,
+        166.66,
+        172.52,
+        175.98
+      ],
+      "source": "yahoo-xetra"
     },
     {
       "sym": "STW",
       "name": "SPDR MSCI Europe Health Care",
       "sector": "醫療保健",
-      "isin": "IE00B3S5MD35",
+      "yahoo": "SPXH.DE",
       "error": "no data"
     },
     {
       "sym": "STN",
       "name": "SPDR MSCI Europe Energy",
       "sector": "能源",
-      "isin": "IE00B3S5MB11",
+      "yahoo": "SPXE.DE",
       "error": "no data"
     },
     {
       "sym": "STR",
       "name": "SPDR MSCI Europe Real Estate",
       "sector": "房地產",
-      "isin": "IE00B3S5MG65",
+      "yahoo": "SPXR.DE",
       "error": "no data"
     },
     {
       "sym": "STQ",
       "name": "SPDR MSCI Europe Cons Discretionary",
       "sector": "非必需消費",
-      "isin": "IE00B3S5MH72",
+      "yahoo": "SPXD.DE",
       "error": "no data"
     },
     {
       "sym": "STT",
       "name": "SPDR MSCI Europe Industrials",
       "sector": "工業",
-      "isin": "IE00B3S5MC28",
+      "yahoo": "SPXI.DE",
       "error": "no data"
     }
   ]
