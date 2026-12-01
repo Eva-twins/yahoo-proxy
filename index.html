@@ -375,13 +375,25 @@ function updateCard(sym, item, isBond) {
   }
 }
 
+function cleanHistory(data) {
+  // 過濾掉 null / undefined / 0 / NaN
+  const valid = data.filter(v => v !== null && v !== undefined && !isNaN(v) && v > 0);
+  if (valid.length < 2) return [];
+  // 過濾統計異常值：去掉超出 median ±50% 的點
+  const sorted = [...valid].sort((a,b) => a-b);
+  const median = sorted[Math.floor(sorted.length/2)];
+  const lo = median * 0.5, hi = median * 1.5;
+  const clean = valid.filter(v => v >= lo && v <= hi);
+  return clean.length >= 2 ? clean.slice(-22) : [];
+}
+
 function drawSparkline(canvasId, data, cls) {
   const canvas = document.getElementById(canvasId);
-  if (!canvas || data.length < 2) return;
+  if (!canvas) return;
+  const d = cleanHistory(data);
+  if (d.length < 2) return;
   const color = cls === 'up' ? '#16a34a' : cls === 'down' ? '#dc2626' : '#64748b';
   if (canvas._chart) { canvas._chart.destroy(); canvas._chart = null; }
-  // 只取最近 22 筆，避免資料過多造成異常
-  const d = data.slice(-22);
   canvas._chart = new Chart(canvas, {
     type: 'line',
     data: {
@@ -400,7 +412,10 @@ function drawSparkline(canvasId, data, cls) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
-      scales: { x: { display: false }, y: { display: false } }
+      scales: {
+        x: { display: false },
+        y: { display: false, min: Math.min(...d)*0.995, max: Math.max(...d)*1.005 }
+      }
     }
   });
 }
@@ -501,7 +516,7 @@ function openModal(sym) {
   document.getElementById('modalSub').textContent =
     `${item.name || sym}  ${sign}${pct}% (${sign}$${item.change})  ${isEU ? '歐股 EUR' : '美股 USD'}`;
 
-  const history = item.history || [];
+  const history = cleanHistory(item.history || []);
   if (modalChart) { modalChart.destroy(); modalChart = null; }
   const canvas = document.getElementById('modalChart');
   canvas.style.display = history.length > 1 ? 'block' : 'none';
@@ -537,7 +552,9 @@ function openModal(sym) {
           },
           y: {
             ticks: { color: '#64748b', font: { size: 10 }, callback: v => '$'+v },
-            grid: { color: '#e2e8f0' }
+            grid: { color: '#e2e8f0' },
+            min: Math.min(...history) * 0.995,
+            max: Math.max(...history) * 1.005
           }
         }
       }
