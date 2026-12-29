@@ -1,20 +1,15 @@
 {
-  "updatedAt": "2026-12-26T01:52:52Z",
+  "updatedAt": "2026-12-29T04:02:49Z",
   "data": [
     {
       "sym": "STU",
       "name": "SPDR MSCI Europe Utilities",
       "sector": "公用事業",
       "yahoo": "SPYU.DE",
-      "price": 281.4,
-      "change": 12.4,
-      "changePct": 4.61,
+      "price": 283.5,
+      "change": 9.15,
+      "changePct": 3.34,
       "history": [
-        269.0,
-        269.95,
-        268.85,
-        272.1,
-        274.35,
         275.9,
         277.75,
         281.55,
@@ -29,8 +24,10 @@
         276.95,
         274.7,
         275.7,
+        277.05,
         279.3,
-        281.4
+        281.4,
+        283.5
       ],
       "source": "yahoo-xetra"
     },
@@ -60,15 +57,10 @@
       "name": "SPDR MSCI Europe Technology",
       "sector": "科技",
       "yahoo": "SPYK.DE",
-      "price": 183.98,
-      "change": 2.78,
-      "changePct": 1.53,
+      "price": 186.14,
+      "change": 10.16,
+      "changePct": 5.77,
       "history": [
-        181.2,
-        173.34,
-        166.66,
-        172.52,
-        175.98,
         178.54,
         178.64,
         178.34,
@@ -83,8 +75,10 @@
         174.0,
         174.72,
         184.02,
+        186.96,
         182.28,
-        183.98
+        183.98,
+        186.14
       ],
       "source": "yahoo-xetra"
     },
